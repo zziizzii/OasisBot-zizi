@@ -25,9 +25,20 @@ if ($Clean) {
     Remove-Item -Recurse -Force ".\Build" -ErrorAction SilentlyContinue > $null
 }
 
+# Locate MSBuild via vswhere (works with any VS edition / Build Tools version)
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+if (-not (Test-Path $vswhere)) {
+    Write-Output "vswhere.exe not found. Please install Visual Studio or Build Tools."
+    exit 1
+}
+$msBuildPath = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe | Select-Object -First 1
+if (-not $msBuildPath) {
+    Write-Output "MSBuild.exe not found via vswhere."
+    exit 1
+}
+Write-Output "Using MSBuild: $msBuildPath"
+
 Write-Output "Building with '$Configuration' configuration..."
-$vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
-$msBuildPath = "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\MSBuild\Current\Bin\MSBuild.exe"
 & $msBuildPath /p:Configuration=$Configuration /p:Platform=x86 OasisBot.sln | Tee-Object -FilePath build.log
 $buildExitCode = $LASTEXITCODE
 
