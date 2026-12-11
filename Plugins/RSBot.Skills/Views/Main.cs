@@ -775,6 +775,8 @@ public partial class Main : DoubleBufferedControl
 
         LoadSkills();
 
+        SkillsManager.ApplyAttackSkills();
+
         listActiveBuffs.Items.Clear();
     }
 

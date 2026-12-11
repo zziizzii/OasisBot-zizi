@@ -200,6 +200,9 @@ public partial class Main : DoubleBufferedControl
         {
             var values = GetShoppingGroup(grp.Name);
 
+            if (values == null)
+                continue;
+
             foreach (ListViewItem item in grp.Items)
             {
                 if (!(item.Tag is RefShopGood packageItem))
@@ -213,7 +216,19 @@ public partial class Main : DoubleBufferedControl
 
                 ShoppingManager.ShoppingList.Add(packageItem, amount);
 
-                values.Add(packageItem.RefPackageItemCodeName + "|" + amount);
+                var savedIndex = values.FindIndex(value =>
+                    value.StartsWith(
+                        packageItem.RefPackageItemCodeName + "|",
+                        StringComparison.Ordinal
+                    )
+                );
+
+                var savedValue = packageItem.RefPackageItemCodeName + "|" + amount;
+
+                if (savedIndex >= 0)
+                    values[savedIndex] = savedValue;
+                else
+                    values.Add(savedValue);
             }
         }
         PlayerConfig.Save();
